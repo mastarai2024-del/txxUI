@@ -1,6 +1,6 @@
 # txxUI
 
-根据需求文档或原型，在 MasterGo 中绘制可编辑 UI。从项目指定的运行页面或认可原稿建立基线。按同页面、同状态提取布局、字体、图标、颜色与组件角色，优先复用真实组件，并用 Taste 辅助检查层级与细节。
+根据需求文档或原型，在 MasterGo 中绘制可编辑 UI。从项目指定的运行页面或认可原稿建立基线，按同页面、同状态提取布局、字体、图标、颜色与组件角色，优先复用真实组件，并用 Taste 辅助检查层级与细节。
 
 txxUI 与 [txxprd](https://github.com/mastarai2024-del/txxprd) 配合：txxprd 写清需求，txxUI 按任务与 PRD 归属确定画布，再把最终画板、截图和未决项交回文档流程。
 
@@ -32,11 +32,11 @@ txxUI 与 [txxprd](https://github.com/mastarai2024-del/txxprd) 配合：txxprd �
 
 可以提供飞书文档、完整导出内容、HTML 原型、截图或 MasterGo 画板。需求缺少关键规则时会指出具体缺口；已明确的目标和授权不重复询问。
 
-运行地址、设计参数与素材来源保存在项目记录，从[运行页面基线](references/app-baseline.md)查找当次实际入口。
+运行地址、设计参数与素材来源保存在项目记录，从[运行页面基线](references/design-baseline-and-style.md#1-运行页面基线)查找当次实际入口。
 
 既有页面视觉修改可使用 `scripts/contact_sheet.py --pairs /path/to/pairs.json --output /path/to/paired.png` 生成左前右后的对照及来源索引，路径相对清单解析；详见[修改前后配对](references/layout-and-review.md#修改前后配对)。原图保持不变，工具检查不代替视觉或实机验收。与 txxprd 协作时共用已有任务记录，登记本轮确认及受影响资产。
 
-画布按 [任务与 PRD 归属规则](SKILL.md#画布按任务与-prd-归属) 选择：新设计在已确认的父页面下新建独立需求子页面，同一任务续做复用；另一份 PRD 的其他需求另建，用户明确指定目标时优先遵从。
+画布按[任务与 PRD 归属规则](SKILL.md#画布按任务与-prd-归属)选择：新设计在已确认的父页面下新建独立需求子页面，同一任务续做复用；另一份 PRD 的其他需求另建，用户明确指定目标时优先遵从。
 
 ## 安装到 Codex
 
@@ -58,7 +58,7 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/txxui/scripts/ensure_taste.py"
 
 返回的 `skill_file` 可由 Agent 直接读取，本次任务即可使用；新技能在下一轮对话的技能发现列表中可用。`--check-only` 只检查；`--skills-root /path/to/isolated/skills` 仅在指定目录检查和安装，适合隔离验证。
 
-Taste 完整流程原本面向营销网页。txxUI 在 App、后台和已有产品中采用其层级、排版、布局与截图审查方法，字体取本次约定、项目规范或用户默认搭配，详见 [字体统一规则](SKILL.md#字体统一规则)；字号、行高、配色和按钮形态仍由项目设计规范决定；不会把随机品牌配色、网页图片数量或动画要求套到 App。具体分支见 [Taste 与项目规范](references/taste-integration.md)。
+Taste 完整流程原本面向营销网页。txxUI 在 App、后台和已有产品中采用其层级、排版、布局与截图审查方法，字体取本次约定、项目规范或用户默认搭配，详见[字体统一规则](SKILL.md#字体统一规则)；字号、行高、配色和按钮形态仍由项目设计规范决定；不会把随机品牌配色、网页图片数量或动画要求套到 App。具体分支见[Taste 依赖与项目适配](references/design-baseline-and-style.md#3-taste-依赖与项目适配)。
 
 运行 MasterGo 流程需要当前环境可用的 MasterGo MCP，以及已打开、具备相应访问权的目标文件。读取飞书文档需要 txxprd 或其他可用的飞书读取工具；已经提供完整文档内容时不依赖飞书连接。
 
@@ -66,16 +66,16 @@ Taste 完整流程原本面向营销网页。txxUI 在 App、后台和已有产�
 
 ## 里面有什么
 
-- [SKILL.md](SKILL.md)：触发条件、分工、执行分支及交付约束。
-- [运行页面基线](references/app-baseline.md)：从真实页面与入口开始，核对版本、提炼组件、处理缺口并分别验收。
-- 模块视觉画像保存在项目记录，按项目、模块和版本查找。
-- [设计师风格](references/designer-style.md)：成对比较、角色属性、完整组件复用与同尺寸检查；项目画像按需加载，私有图证保存在项目记录。
-- [绘制流程](references/workflow.md)：需求拆分、状态清单、原稿基线、逐页绘制及交接。
-- [Taste 与项目规范](references/taste-integration.md)：自动依赖准备、项目基线优先、App/营销网页分支与实际画布复核。
-- [MasterGo 工具路由](references/mastergo-tools.md)：生成、局部更新、换图、全量同步和异步写入。
-- [素材与还原](references/assets-and-fidelity.md)：灰框、实际图层复制、独立副本和复杂区域还原。
-- [布局与验收](references/layout-and-review.md)：菜单、表单、底部区域、层级、截图与内容回归。
+1 层星型文档结构（主入口统一路由到 5 根单一职责支柱，支柱间零循环引用）：
+
+- [SKILL.md](SKILL.md)：适用边界、顶置硬门禁速查卡、20 项最短路径路由、字体统一规则与交付约束。
+- [绘制流程与交接](references/workflow.md)：输入分级、缺图两分法、HTML 交互原型硬规范、状态清单、画布归属与四方同步核销。
+- [MasterGo 工具路由](references/mastergo-tools.md)：开工前零自造门禁、后台 `ego-browser` SOP、批量一次收口、`/swarm` 权限分工与异步写入对账。
+- [设计基线与风格](references/design-baseline-and-style.md)：反简陋 UI 6 条速查、运行页面基线、设计师定稿角色表、Taste 依赖与页面分支适配、改稿复盘与四层沉淀（项目私有视觉画像按项目、模块和版本存于项目记录）。
+- [组件、布局与素材](references/components-layout-and-assets.md)：组件外观与实例继承、共享范围查询、自动布局与 2 分钟长文案冒烟、灰框排查、原生复制独立性、局部位图严格保持及二维码／形状保真。
+- [布局与视觉验收](references/layout-and-review.md)：控件位置、折叠／紧凑列表／规则对照／弹窗文案、指标与横竖屏／折叠屏适配、底层定位纠偏、交付前 6 项单页 100% 实图视觉红线及修改前后配对。
 - [任务与交接模板](templates/ui-task.md)：项目私有状态记录及 txxprd 交接。
+- [行为回归请求](evals/requests.md) / [走查情景](evals/scenarios.md)：维护期脱敏回归输入与决策走查标准。
 
 ## 本地辅助脚本
 

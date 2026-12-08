@@ -2,6 +2,12 @@
 
 ## 未发布
 
+### 2026-12-08：P2 参考文档 10→5 支柱合并去重与 0 环星型拓扑重构
+
+- **10 份参考文档收敛为 5 根单一职责支柱**：保留并精简 `references/workflow.md`、`references/mastergo-tools.md`、`references/layout-and-review.md`；将 `app-baseline.md`、`designer-style.md`、`taste-integration.md`、`designer-change-review.md` 合并去重为 `references/design-baseline-and-style.md`；将 `components-and-instances.md`、`auto-layout.md`、`assets-and-fidelity.md` 合并去重为 `references/components-layout-and-assets.md`，删除上述 7 份旧小文件，零丢失保留全部 P0+P1 门禁、量化红线、视觉红线与执行细则。
+- **彻底清零三层循环引用链**：消除 `references/*.md` 内部互链及反向链回 `../SKILL.md` 的全部有向环（由 31 条参考层环／394 条全仓环降至 **0 条有向环**），形成 `SKILL.md` / `README.md` → 5 根支柱 + 模板 + 走查的严格 1 层星型结构。
+- **主入口与索引同步**：精简 `SKILL.md` 路由表（保留全部 20 条业务分支与顶部 ≤25 行硬门禁速查卡）及「按需参考」，同步更新 `README.md` 全部路径与 `#锚点`；经全仓 Markdown 断链／锚点校验（0 断链、0 错锚点）、有向环检测（0 环）、纯净度校验（0 硬编码项目／个人词）及 27 项本地单元测试全绿。
+
 ### 2026-12-08：顶置硬门禁、零自造与 `/swarm` 分工、6 项视觉红线、HTML 原型门禁脚本与缺图两分法
 
 - **顶置一页纸硬门禁速查卡**：在 `SKILL.md` 路由表之前置顶 ≤25 行「开工前 4 核 + 交付前 6 验」及正反例速查表，消除长文档注意力稀释。
