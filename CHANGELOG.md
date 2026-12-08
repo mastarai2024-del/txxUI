@@ -2,6 +2,10 @@
 
 ## 未发布
 
+### 2026-12-08：大屏首屏与弹层触摸验收
+
+- 按确认的常用操作核对首屏，在目标设备实点弹层边缘按钮，检查触摸区与系统手势区及硬件开孔的关系。
+
 ### 2026-12-08：P2 参考文档 10→5 支柱合并去重与 0 环星型拓扑重构
 
 - **10 份参考文档收敛为 5 根单一职责支柱**：保留并精简 `references/workflow.md`、`references/mastergo-tools.md`、`references/layout-and-review.md`；将 `app-baseline.md`、`designer-style.md`、`taste-integration.md`、`designer-change-review.md` 合并去重为 `references/design-baseline-and-style.md`；将 `components-and-instances.md`、`auto-layout.md`、`assets-and-fidelity.md` 合并去重为 `references/components-layout-and-assets.md`，删除上述 7 份旧小文件，零丢失保留全部 P0+P1 门禁、量化红线、视觉红线与执行细则。
