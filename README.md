@@ -6,8 +6,10 @@ txxUI 与 [txxprd](https://github.com/mastarai2024-del/txxprd) 配合：txxprd �
 
 | 技能 | 负责的交付 |
 |---|---|
-| txxprd | PRD、业务规则、流程、验收标准、文档配图及附件 |
-| txxUI | MasterGo 入口页面、菜单、编辑/确认/反馈状态、素材修复与视觉统一 |
+| txxprd | PRD、业务规则、流程、验收标准、飞书文档宽表与配图口径、HTML 附件位置及写后回读 |
+| txxUI | MasterGo 入口页面、真稿克隆与 6 项视觉红线、组件与自动布局、配套 HTML 交互原型界面规范与 2× 截图交付 |
+
+> 适用边界：仅用于 MasterGo 设计稿协作及配套产品需求 UI／单文件 HTML 交互原型；个人独立网站、纯源码级前端改造或非 MasterGo 视觉设计任务不启用 `txxui`。
 
 显示名为 **txxUI**，技能标识和调用名为 **txxui / $txxui**。
 
@@ -75,7 +77,20 @@ Taste 完整流程原本面向营销网页。txxUI 在 App、后台和已有产�
 - [布局与验收](references/layout-and-review.md)：菜单、表单、底部区域、层级、截图与内容回归。
 - [任务与交接模板](templates/ui-task.md)：项目私有状态记录及 txxprd 交接。
 
-## 截图总览工具
+## 本地辅助脚本
+
+### HTML 原型可见文本校验（`scripts/html_lint.py`）
+
+`scripts/html_lint.py` 仅使用 Python 3 标准库解析 HTML 可见文本（自动剔除 `<script>`、`<style>` 和 HTML 注释，同时覆盖点击后展开的弹层／隐藏态 DOM 与表单可见属性），用于交互原型交付前 1 秒拦截内部状态编码（`[SPCMDFQ]\d{2}`）、内部补画／参照过程词、AI／技能元词及冗余「评审条件／功能演示」栏文案：
+
+```bash
+python3 scripts/html_lint.py /path/to/prototype.html
+python3 scripts/html_lint.py --json /path/to/prototype.html
+```
+
+0 违规返回退出码 `0`，存在违规返回 `1`，文件路径或编码错误返回 `2`。
+
+### 截图总览工具（`scripts/contact_sheet.py`）
 
 `scripts/contact_sheet.py` 只读取本地图片，生成编号总览和 JSON 索引，不连接任何外部服务。需要 Python 3 和 Pillow；可复用已有环境，缺少依赖时在虚拟环境中安装。
 
@@ -96,4 +111,4 @@ python3 -m venv .venv
 
 本仓库的主分支是可安装来源。维护时先建独立分支/worktree；工具输出、业务材料、截图、凭证和临时记录不进入 Git。
 
-本地测试：`python3 -m unittest discover -s tests -v`，覆盖截图工具和 Taste 依赖的复用、缺失安装、幂等、失败清理、旧目录保护等分支。行为决策的走查场景见 [evals/scenarios.md](evals/scenarios.md)，需要结合当前工具规则判断，不能当作已执行的画布测试。
+本地测试：`python3 -m unittest discover -s tests -v`，覆盖 HTML 原型可见文本校验脚本（`html_lint.py`）、截图总览／前后配对工具（`contact_sheet.py`）和 Taste 依赖（`ensure_taste.py`）的复用、缺失安装、幂等、失败清理、旧目录保护等分支。行为决策的走查场景见 [evals/scenarios.md](evals/scenarios.md)，需要结合当前工具规则判断，不能当作已执行的画布测试。

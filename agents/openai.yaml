@@ -1,6 +1,6 @@
 interface:
   display_name: "txxUI"
-  short_description: "继承设计师定稿的布局、字体与组件，绘制并核对 MasterGo 可编辑 UI 稿"
-  default_prompt: "使用 $txxui，按当前需求和项目约定绘制或调整 MasterGo 可编辑界面，核对目标与实际效果，并按授权交付对应状态的截图。"
+  short_description: "继承设计师定稿的布局、字体与组件，绘制并核对 MasterGo 可编辑 UI 稿及配套 HTML 原型（不含个人独立站或纯前端改造）"
+  default_prompt: "使用 $txxui，按当前需求和项目约定在 MasterGo 中克隆真稿或绘制可编辑界面，按规范交付配套 HTML 原型与 2× 截图，不适用于非 MasterGo 独立网站任务。"
 policy:
   allow_implicit_invocation: true
