@@ -52,6 +52,7 @@ metadata:
 | 页面新增小操作或媒体加载状态 | 按[新增操作位置](references/layout-and-review.md#新增操作的位置与含义)及[媒体准备状态](references/workflow.md#媒体准备与可操作状态)，保留他需已占区域 |
 | 原稿复制、补已有状态或修复缺图 | 读来源与目标，原生复制完整图层；换图走 `agent_replace_node`，详见[素材与高保真还原](references/components-layout-and-assets.md#3-素材排查原生复制与高保真还原) |
 | 仅改现成位图一处且区外像素与尺寸不变 | 按[局部位图严格保持](references/components-layout-and-assets.md#局部位图的严格保持)锁原文件与允许区并逐像素校验；不据此改设计源 |
+| 给不同渠道交付同版界面展示图 | 按[多渠道展示图](references/components-layout-and-assets.md#多渠道展示图)核对各渠道规格与最终交付文件 |
 | 设计全新页面 | **仅限扫全文件非草稿页树与运行预览确无现稿的全新页**；首个 MasterGo 动作为 `design_page`，按返回准备、在允许阶段核对指定父页面并逐页提交 |
 | 已有本地文件全量覆盖画布 | 按 `agent_sync_design` 当前校验与确认要求，不把局部修正升级为全量覆盖 |
 | 为 PRD 规则制作状态对照图 | 按[同一组输入的状态对照](references/layout-and-review.md#同一组输入的状态对照)以已确认规则和文档列宽验收 |
