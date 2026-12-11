@@ -2,6 +2,10 @@
 
 ## 未发布
 
+### 2026-12-11 多步骤设置与保存恢复
+
+- 增补移动端分步决策、选择控件与设置摘要、部分保存失败及短屏底部操作的设计和走查规则。
+
 ### 2026-12-11：三层规范发现、Taste 应用模式熔断、MCP 全量能力边界与组件／UX 精细门禁
 
 - **三层规范发现与 Taste 应用模式熔断**：在 `SKILL.md` 新增工作区 `AGENTS.md`/`DESIGN.md` → gitignored `.private/projects.json`（按 MasterGo `documentId` 索引）→ 实时画布／预览的三层发现链及「查询失败／超时即阻断写入」红线；在 `SKILL.md`、`references/design-baseline-and-style.md`、`README.md` 与 `evals/` 确立原生移动端 App 与有明文规范产品触发 `ensure_taste.py --mode app` / `--has-project-spec` 熔断跳过 Taste，保留 `--mode web` 专用于无规范全新 Web 营销页。

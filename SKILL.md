@@ -50,6 +50,7 @@ metadata:
 | 组件复用、状态调整或明确要求组件化／母版联动 | 按[组件外观与实例](references/components-layout-and-assets.md#1-组件外观变体与母版关联)选真实样板，改共用件先查母版／实例，整组重绘默认确认公共组件；建母版须明确需求，并分别登记「母版已建立／界面已关联」 |
 | 整理自动布局、长内容或换实例后尺寸问题 | 按[自动布局与内容变化](references/components-layout-and-assets.md#2-自动布局与内容变化)定语义容器、容器边界测量与三向尺寸，必跑[2 分钟长文案冒烟](references/components-layout-and-assets.md#2-分钟长文案冒烟门禁)后还原 |
 | 制作或更新配套 HTML 交互原型 | 按[HTML 交互原型硬规范](references/workflow.md#html-交互原型交付硬规范)落实项目视觉基线，做真点击、≥2–3 屏真实样例、问号 1 对 1 解释、三视口（`1440×900`／`1024×1366`／`390×844`）+飞书矮视口实测，交付前必跑 `python3 scripts/html_lint.py` 归零违规 |
+| 多步骤设置、带预览的选项或保存失败 | 按[多步骤设置与保存恢复](references/layout-and-review.md#多步骤设置与保存恢复)拆分用户决定、对齐选择控件与摘要，核对待生效状态、就地恢复和底部可达性 |
 | 菜单归类或调整层级 | 先核对[旧入口到新路径映射](references/workflow.md#菜单归类与入口迁移)，再改各级菜单、详情与返回路径 |
 | 增加或修改折叠区 | 按[折叠摘要与展开状态](references/layout-and-review.md#折叠摘要与展开状态)覆盖折叠／展开及关联弹层 |
 | 紧凑列表、组摘要或备注状态调整 | 按[紧凑列表与状态可读性](references/layout-and-review.md#紧凑列表与状态可读性)区分后台关联与前台摘要，核长标题、热区与真实滚动 |
