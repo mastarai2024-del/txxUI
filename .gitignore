@@ -2,6 +2,9 @@
 .private/
 output/
 __pycache__/
+.pytest_cache/
 *.pyc
+*.pyo
+*.bak
 .DS_Store
 .venv/

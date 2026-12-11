@@ -12,6 +12,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from typing import Sequence
 import urllib.request
 import zipfile
 
@@ -52,7 +53,20 @@ def validate(folder: Path) -> None:
 def default_roots() -> list[Path]:
     home = Path.home()
     codex = Path(os.environ.get("CODEX_HOME", str(home / ".codex"))).expanduser()
-    return [codex / "skills", home / ".agents" / "skills", home / ".claude" / "skills"]
+    candidates = [
+        codex / "skills",
+        home / ".agents" / "skills",
+        home / ".claude" / "skills",
+        home / ".gemini" / "config" / "skills",
+    ]
+    roots: list[Path] = []
+    seen: set[Path] = set()
+    for candidate in candidates:
+        key = candidate.resolve(strict=False)
+        if key not in seen:
+            seen.add(key)
+            roots.append(candidate)
+    return roots
 
 
 def find_existing(roots: list[Path]) -> Path | None:
@@ -144,7 +158,19 @@ def result(path: Path, status: str, method: str | None = None) -> dict:
     return value
 
 
-def ensure(roots: list[Path], check_only: bool = False) -> dict:
+def ensure(
+    roots: list[Path],
+    check_only: bool = False,
+    mode: str = "web",
+    has_project_spec: bool = False,
+) -> dict:
+    if mode == "app" or has_project_spec:
+        return {
+            "status": "skipped",
+            "reason": "app_or_project_spec_circuit_breaker",
+            "mode": mode,
+            "has_project_spec": bool(has_project_spec),
+        }
     existing = find_existing(roots)
     if existing:
         return result(existing, "ready")
@@ -179,14 +205,29 @@ def ensure(roots: list[Path], check_only: bool = False) -> dict:
         lock.unlink()
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skills-root", type=Path, help="Only search/install under this root (isolated environments)")
     parser.add_argument("--check-only", action="store_true", help="Check without downloading or installing")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--mode",
+        choices=("web", "app"),
+        default="web",
+        help="UI mode: 'web' resolves/installs Taste; 'app' short-circuits via circuit breaker",
+    )
+    parser.add_argument(
+        "--has-project-spec",
+        action="store_true",
+        help="Short-circuit via circuit breaker when the project defines an authoritative visual spec",
+    )
+    args = parser.parse_args(argv)
+    if args.mode == "app" or args.has_project_spec:
+        value = ensure([], args.check_only, mode=args.mode, has_project_spec=args.has_project_spec)
+        print(json.dumps(value, ensure_ascii=False))
+        return 0
     roots = [args.skills_root.expanduser().absolute()] if args.skills_root else default_roots()
     try:
-        value = ensure(roots, args.check_only)
+        value = ensure(roots, args.check_only, mode=args.mode, has_project_spec=args.has_project_spec)
     except (TasteError, OSError, ValueError, zipfile.BadZipFile, subprocess.TimeoutExpired) as exc:
         print(json.dumps({"status": "error", "error": str(exc)}, ensure_ascii=False), file=sys.stderr)
         return 1

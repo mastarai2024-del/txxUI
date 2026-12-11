@@ -1,6 +1,6 @@
 # txxUI
 
-根据需求文档或原型，在 MasterGo 中绘制可编辑 UI。从项目指定的运行页面或认可原稿建立基线，按同页面、同状态提取布局、字体、图标、颜色与组件角色，优先复用真实组件，并用 Taste 辅助检查层级与细节。
+根据需求文档或原型，在 MasterGo 中绘制可编辑 UI。从项目登记规范、运行页面或认可原稿建立基线，按同页面、同状态提取布局、字体、图标、颜色与组件角色，优先复用真实组件；仅无规范的全新 Web 营销页按需以 `--mode web` 调用 Taste，原生 App 与有规范产品触发熔断跳过 Taste。
 
 txxUI 与 [txxprd](https://github.com/mastarai2024-del/txxprd) 配合：txxprd 写清需求，txxUI 按任务与 PRD 归属确定画布，再把最终画板、截图和未决项交回文档流程。
 
@@ -38,9 +38,9 @@ txxUI 与 [txxprd](https://github.com/mastarai2024-del/txxprd) 配合：txxprd �
 
 画布按[任务与 PRD 归属规则](SKILL.md#画布按任务与-prd-归属)选择：新设计在已确认的父页面下新建独立需求子页面，同一任务续做复用；另一份 PRD 的其他需求另建，用户明确指定目标时优先遵从。
 
-## 安装到 Codex
+## 安装与多宿主适配
 
-先确认目标目录不存在，再执行：
+先确认目标目录不存在，再按宿主技能目录克隆（如 Codex、Antigravity `~/.gemini/config/skills/txxui`、Claude 或共享 `.agents/skills`；Codex 与多宿主统一按 `SKILL.md` 及 `agents/openai.yaml` 生效）：
 
 ```bash
 git clone https://github.com/mastarai2024-del/txxUI.git "${CODEX_HOME:-$HOME/.codex}/skills/txxui"
@@ -48,19 +48,20 @@ git clone https://github.com/mastarai2024-del/txxUI.git "${CODEX_HOME:-$HOME/.co
 
 安装后在能重新发现技能的会话中使用 `$txxui`。已有同名技能时先备份和比较，再决定更新方式。
 
-首次设计、优化或视觉评审时，txxUI 会自动检查 Taste，缺失时安装完整技能目录；已有完整版本直接复用，不覆盖或自动升级。也可以在安装后立即准备依赖：
+无既有规范的全新 Web 营销页首次设计、优化或视觉评审时，txxUI 会以 `--mode web` 检查并加载 Taste，缺失时安装完整技能目录；已有完整版本直接复用，不覆盖或自动升级。原生移动端 App 与已登记明文设计规范的既有产品一律通过 `--mode app` / `--has-project-spec` 熔断跳过 Taste，不引入网页审美规则。也可以在安装后按需检查依赖：
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/txxui/scripts/ensure_taste.py"
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/txxui/scripts/ensure_taste.py" --mode web
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/txxui/scripts/ensure_taste.py" --mode app
 ```
 
-脚本需要 Python 3。优先复用 Codex、共享 Agent 和 Claude 技能目录下的 `design-taste-frontend` / `taste-skill`；新安装默认进入 Codex 技能目录。来源为 [官方 Taste v2](https://github.com/Leonxlnx/taste-skill/tree/f624f37a8c650b9cc550253104925efe4c8de246/skills/taste-skill)，固定提交，包含 references、scripts、library 和 assets。优先使用本机官方 skill-installer；没有该辅助工具时，用 Python 标准库下载同一固定提交的档案，仅提取目标技能目录，不执行下载内容。安装中断、离线或已有目录不完整时会返回具体错误并保留原目录。
+脚本需要 Python 3。优先复用 `.gemini/config/skills`、Codex、共享 Agent 和 Claude 技能目录下的 `design-taste-frontend` / `taste-skill`；新安装默认进入 Codex 技能目录。来源为 [官方 Taste v2](https://github.com/Leonxlnx/taste-skill/tree/f624f37a8c650b9cc550253104925efe4c8de246/skills/taste-skill)，固定提交，包含 references、scripts、library 和 assets。优先使用本机官方 skill-installer；没有该辅助工具时，用 Python 标准库下载同一固定提交的档案，仅提取目标技能目录，不执行下载内容。安装中断、离线或已有目录不完整时会返回具体错误并保留原目录。
 
-返回的 `skill_file` 可由 Agent 直接读取，本次任务即可使用；新技能在下一轮对话的技能发现列表中可用。`--check-only` 只检查；`--skills-root /path/to/isolated/skills` 仅在指定目录检查和安装，适合隔离验证。
+返回的 `skill_file` 可由 Agent 直接读取，本次任务即可使用；新技能在下一轮对话的技能发现列表中可用。`--check-only` 只检查；`--mode app` 或 `--has-project-spec` 直接返回 `skipped` 并退出 `0`；`--skills-root /path/to/isolated/skills` 仅在指定目录检查和安装，适合隔离验证。
 
-Taste 完整流程原本面向营销网页。txxUI 在 App、后台和已有产品中采用其层级、排版、布局与截图审查方法，字体取本次约定、项目规范或用户默认搭配，详见[字体统一规则](SKILL.md#字体统一规则)；字号、行高、配色和按钮形态仍由项目设计规范决定；不会把随机品牌配色、网页图片数量或动画要求套到 App。具体分支见[Taste 依赖与项目适配](references/design-baseline-and-style.md#3-taste-依赖与项目适配)。
+Taste 完整流程原本面向营销网页，仅在 `--mode web` 无既有规范时启用；App、后台和已有规范产品一律走项目视觉基线与字体统一规则（见[字体统一规则](SKILL.md#字体统一规则)与[Taste 依赖与项目适配](references/design-baseline-and-style.md#3-taste-依赖与项目适配)），不套用网页配色、图片数量、动画数或禁分隔线／禁圆角限制。
 
-运行 MasterGo 流程需要当前环境可用的 MasterGo MCP，以及已打开、具备相应访问权的目标文件。读取飞书文档需要 txxprd 或其他可用的飞书读取工具；已经提供完整文档内容时不依赖飞书连接。
+运行 MasterGo 流程**强制默认通过 `ego-browser` 后台隔离浏览器独立 `taskSpace` 单标签访问 MasterGo 网页端**完成读查、克隆、绘制、改稿与 2× 导图（不抢焦点、不打断操作、用完立即 `task.finish({ keep: [] })` 清理）；**严禁未经用户明确同意主动打开、唤醒或拉前台 MasterGo 桌面端**，仅当网页端确实连不通或确缺对应能力且经用户明确同意时，才回退桌面端与当前环境可用的 MasterGo MCP。读取飞书文档需要 txxprd 或其他可用的飞书读取工具；已经提供完整文档内容时不依赖飞书连接。
 
 技能不会自动修改 MCP 配置、升级插件、购买图片或发布应用。具体工具参数和生成后 QA 门禁，以当前 MasterGo server 为准。
 
@@ -68,9 +69,9 @@ Taste 完整流程原本面向营销网页。txxUI 在 App、后台和已有产�
 
 1 层星型文档结构（主入口统一路由到 5 根单一职责支柱，支柱间零循环引用）：
 
-- [SKILL.md](SKILL.md)：适用边界、顶置硬门禁速查卡、20 项最短路径路由、字体统一规则与交付约束。
+- [SKILL.md](SKILL.md)：适用边界、顶置硬门禁速查卡（含三层规范发现与 Taste 应用熔断）、23 项最短路径路由、字体统一规则与交付约束。
 - [绘制流程与交接](references/workflow.md)：输入分级、缺图两分法、HTML 交互原型硬规范、状态清单、画布归属与四方同步核销。
-- [MasterGo 工具路由](references/mastergo-tools.md)：开工前零自造门禁、后台 `ego-browser` SOP、批量一次收口、`/swarm` 权限分工与异步写入对账。
+- [MasterGo 工具路由](references/mastergo-tools.md)：网页单标签默认主通道（桌面端仅断连兜底）、开工前零自造门禁、批量一次收口、`/swarm` 权限分工与异步写入对账。
 - [设计基线与风格](references/design-baseline-and-style.md)：反简陋 UI 6 条速查、运行页面基线、设计师定稿角色表、Taste 依赖与页面分支适配、改稿复盘与四层沉淀（项目私有视觉画像按项目、模块和版本存于项目记录）。
 - [组件、布局与素材](references/components-layout-and-assets.md)：组件外观与实例继承、共享范围查询、自动布局与 2 分钟长文案冒烟、灰框排查、原生复制独立性、局部位图严格保持及二维码／形状保真。
 - [布局与视觉验收](references/layout-and-review.md)：控件位置、折叠／紧凑列表／规则对照／弹窗文案、指标与横竖屏／折叠屏适配、底层定位纠偏、交付前 6 项单页 100% 实图视觉红线及修改前后配对。
@@ -81,10 +82,11 @@ Taste 完整流程原本面向营销网页。txxUI 在 App、后台和已有产�
 
 ### HTML 原型可见文本校验（`scripts/html_lint.py`）
 
-`scripts/html_lint.py` 仅使用 Python 3 标准库解析 HTML 可见文本（自动剔除 `<script>`、`<style>` 和 HTML 注释，同时覆盖点击后展开的弹层／隐藏态 DOM 与表单可见属性），用于交互原型交付前 1 秒拦截内部状态编码（`[SPCMDFQ]\d{2}`）、内部补画／参照过程词、AI／技能元词及冗余「评审条件／功能演示」栏文案：
+`scripts/html_lint.py` 仅使用 Python 3 标准库解析 HTML 可见文本（自动剔除 `<script>`、`<style>` 和 HTML 注释，同时覆盖点击后展开的弹层／隐藏态 DOM 与表单可见属性），用于交互原型交付前 1 秒拦截内部状态编码（`[SPCMDFQ]\d{2}`）、内部补画／参照过程词、AI／技能元词、冗余「评审条件／功能演示」栏文案，以及按需传入的项目禁用词（`--ban-term` 配合 `--ignore-term` 豁免合法主体／URL）与单字重字体伪粗体（`--check-single-weight-bold`）：
 
 ```bash
 python3 scripts/html_lint.py /path/to/prototype.html
+python3 scripts/html_lint.py --ban-term OldBrand --ignore-term OldBrandLegal --check-single-weight-bold DisplayNum /path/to/prototype.html
 python3 scripts/html_lint.py --json /path/to/prototype.html
 ```
 

@@ -157,6 +157,180 @@ class HtmlLintTests(unittest.TestCase):
         findings = html_lint.lint_html_text(html, ignore_terms=["AI"])
         self.assertEqual([(f.rule, f.match) for f in findings], [("internal_code", "S01")])
 
+    def test_ban_term_scans_visible_text_hidden_dom_and_visible_attrs_only(self):
+        html = """<!DOCTYPE html>
+        <html>
+          <head>
+            <title>OldBrand 控制页</title>
+            <style>/* OldBrand */ .OldBrand-box { color: #111; }</style>
+          </head>
+          <body>
+            <!-- 注释里的 OldBrand 与 oldbrand 不应误报 -->
+            <a href="https://oldbrand.example/docs" data-brand="OldBrand">帮助中心</a>
+            <img src="/assets/oldbrand/logo.png" alt="Logo" />
+            <p>欢迎使用 oldbrand 助手</p>
+            <div class="modal" style="display: none;">
+              <input type="text" placeholder="请输入 OldBrand 账号" />
+              <button title="联系 OldBrand 客服" aria-label="OldBrand 入口">客服</button>
+              <input type="button" value="进入 OLDBRAND" />
+            </div>
+            <script>
+              const brand = "OldBrand";
+            </script>
+          </body>
+        </html>
+        """
+        findings = html_lint.lint_html_text(html, ban_terms=["OldBrand"])
+        self.assertEqual(
+            [(f.rule, f.match, f.source_kind) for f in findings],
+            [
+                ("banned_term", "OldBrand", "text"),
+                ("banned_term", "oldbrand", "text"),
+                ("banned_term", "OldBrand", "attr:placeholder"),
+                ("banned_term", "OldBrand", "attr:title"),
+                ("banned_term", "OldBrand", "attr:aria-label"),
+                ("banned_term", "OLDBRAND", "attr:value"),
+            ],
+        )
+
+    def test_ignore_term_masks_legal_and_url_spans_without_hiding_bare_ban_term(self):
+        html = """<!DOCTYPE html>
+        <html><body>
+          <p>请访问 https://example.com/oldbrand 查看协议，版权归 LegacyCorp OldBrand Inc. 所有，切勿在界面写 OldBrand。</p>
+          <p>LegalCorp OldBrand Ltd. 仅保留英文主体名。</p>
+        </body></html>
+        """
+        findings = html_lint.lint_html_text(
+            html,
+            ban_terms=["OldBrand"],
+            ignore_terms=[
+                "https://example.com/OldBrand",
+                "LegacyCorp OldBrand Inc.",
+                "LegalCorp OldBrand Ltd.",
+            ],
+        )
+        self.assertEqual(
+            [(f.rule, f.match, f.source_kind) for f in findings],
+            [("banned_term", "OldBrand", "text")],
+        )
+
+    def test_check_single_weight_bold_catches_style_rules_and_inline_styles(self):
+        html = """<!DOCTYPE html>
+        <html>
+          <head>
+            <style>
+              /* 注释中的 font-family: 'SingleWeightNum'; font-weight: 700; 应忽略 */
+              .bad-num { font-family: 'SingleWeightNum', sans-serif; font-weight: 600; }
+              .bad-keyword { font-family: "singleweightnum"; font-weight: bold; }
+              .bad-500 { font-family: SingleWeightNum; font-weight: 500; }
+              .bad-shorthand { font: bolder 18px/24px 'SingleWeightNum', sans-serif; }
+              .good-400 { font-family: 'SingleWeightNum', sans-serif; font-weight: 400; }
+              .good-normal { font-family: 'SingleWeightNum'; font-weight: normal; }
+              .good-override { font-family: 'SingleWeightNum'; font-weight: bold; font-weight: 400; }
+              .other-font-bold { font-family: 'BodySans', sans-serif; font-weight: 700; }
+              @media (max-width: 480px) {
+                .bad-media { font-family: 'SingleWeightNum'; font-weight: 800; }
+              }
+            </style>
+          </head>
+          <body>
+            <span style="font-family: 'SingleWeightNum', sans-serif; font-weight: 700;">128</span>
+            <span style="font-family: 'SingleWeightNum'; font-weight: bold;">99%</span>
+            <span style="font-family: 'SingleWeightNum'; font-weight: 400;">42</span>
+            <span style="font-family: 'BodySans'; font-weight: 700;">标题</span>
+          </body>
+        </html>
+        """
+        findings = html_lint.lint_html_text(
+            html,
+            single_weight_fonts=["SingleWeightNum"],
+        )
+        self.assertEqual(
+            [(f.rule, f.match, f.source_kind) for f in findings],
+            [
+                ("single_weight_faux_bold", "SingleWeightNum (600)", "style-rule"),
+                ("single_weight_faux_bold", "singleweightnum (bold)", "style-rule"),
+                ("single_weight_faux_bold", "SingleWeightNum (500)", "style-rule"),
+                ("single_weight_faux_bold", "SingleWeightNum (bolder)", "style-rule"),
+                ("single_weight_faux_bold", "SingleWeightNum (800)", "style-rule"),
+                ("single_weight_faux_bold", "SingleWeightNum (700)", "attr:style"),
+                ("single_weight_faux_bold", "SingleWeightNum (bold)", "attr:style"),
+            ],
+        )
+
+    def test_cli_ban_term_ignore_term_and_single_weight_bold_flags(self):
+        target_file = self.dir / "brand_and_font.html"
+        target_file.write_text(
+            """<!DOCTYPE html>
+            <html>
+              <head>
+                <style>.num { font-family: 'SingleWeightNum'; font-weight: 600; }</style>
+              </head>
+              <body>
+                <p>Copyright LegacyCorp OldBrand Inc. — 使用 OldBrand 设备</p>
+              </body>
+            </html>
+            """,
+            encoding="utf-8",
+        )
+        res = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--json",
+                "--ban-term",
+                "OldBrand",
+                "--ignore-term",
+                "LegacyCorp OldBrand Inc.",
+                "--check-single-weight-bold",
+                "SingleWeightNum",
+                str(target_file),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
+        payload = json.loads(res.stdout)
+        self.assertEqual(payload["status"], "FAIL")
+        self.assertEqual(payload["violation_count"], 2)
+        self.assertEqual(
+            [(f["rule"], f["match"]) for f in payload["findings"]],
+            [
+                ("banned_term", "OldBrand"),
+                ("single_weight_faux_bold", "SingleWeightNum (600)"),
+            ],
+        )
+
+        clean_font_file = self.dir / "clean_font.html"
+        clean_font_file.write_text(
+            """<!DOCTYPE html>
+            <html>
+              <head><style>.num { font-family: 'SingleWeightNum'; font-weight: 400; }</style></head>
+              <body><p>Copyright LegacyCorp OldBrand Inc.</p></body>
+            </html>
+            """,
+            encoding="utf-8",
+        )
+        res_ok = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--ban-term",
+                "OldBrand",
+                "--ignore-term",
+                "LegacyCorp OldBrand Inc.",
+                "--check-single-weight-bold",
+                "SingleWeightNum",
+                str(clean_font_file),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout + res_ok.stderr)
+        self.assertIn("PASS", res_ok.stdout)
+
     def test_cli_pass_fail_json_and_missing_file_exit_codes(self):
         clean_file = self.dir / "clean.html"
         clean_file.write_text(CLEAN_PROTOTYPE, encoding="utf-8")

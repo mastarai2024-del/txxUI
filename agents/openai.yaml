@@ -1,6 +1,6 @@
 interface:
   display_name: "txxUI"
-  short_description: "继承设计师定稿的布局、字体与组件，绘制并核对 MasterGo 可编辑 UI 稿及配套 HTML 原型（不含个人独立站或纯前端改造）"
-  default_prompt: "使用 $txxui，按当前需求和项目约定在 MasterGo 中克隆真稿或绘制可编辑界面，按规范交付配套 HTML 原型与 2× 截图，不适用于非 MasterGo 独立网站任务。"
+  short_description: "按项目设计规范克隆真稿或绘制 MasterGo 可编辑 UI 稿与 HTML 交互原型，含实例关联、透明层回读与双端验收（不含个人独立站或纯前端改造）"
+  default_prompt: "使用 $txxui，强制默认通过 ego-browser 后台网页单标签模式访问 MasterGo（严禁主动打开、唤醒或拉前台桌面端阻断操作；仅网页确无能力且用户明确同意时才考虑桌面/MCP 兜底），按三层规范发现与项目约定克隆真稿或绘制可编辑界面（原生 App／有规范产品熔断跳过 Taste），分开核销母版建立与界面实例关联，按规范交付配套 HTML 原型与 2× 截图，不适用于非 MasterGo 独立网站任务。"
 policy:
   allow_implicit_invocation: true

@@ -2,6 +2,13 @@
 
 ## 未发布
 
+### 2026-12-11：三层规范发现、Taste 应用模式熔断、MCP 全量能力边界与组件／UX 精细门禁
+
+- **三层规范发现与 Taste 应用模式熔断**：在 `SKILL.md` 新增工作区 `AGENTS.md`/`DESIGN.md` → gitignored `.private/projects.json`（按 MasterGo `documentId` 索引）→ 实时画布／预览的三层发现链及「查询失败／超时即阻断写入」红线；在 `SKILL.md`、`references/design-baseline-and-style.md`、`README.md` 与 `evals/` 确立原生移动端 App 与有明文规范产品触发 `ensure_taste.py --mode app` / `--has-project-spec` 熔断跳过 Taste，保留 `--mode web` 专用于无规范全新 Web 营销页。
+- **MasterGo MCP 24 工具全覆盖与能力边界表**：在 `references/mastergo-tools.md` 补齐 13 个此前未具名 MCP 工具（含 `get_variables`、`agent_update_variables`、`agent_remove_variable`、`agent_remove_node`、`get_library_list`、`get_component_info`、`get_component_catalog`、`get_component_details`、`get_library_assets`、`get_design_diff`、`review_generated_page`、`agent_generate_image`、`get_version`）及 `get_screenshot` `scale`/`targetNodeIds`；明确 MCP `instructions.md` 泛化规则冲突防御、页链接无 `layer_id` 边界、无 RPC 能力（全树遍历、跨页克隆、既有页实例关联与变体切换、重置样式覆盖、画布连线与原生原型反应）统一路由 `ego-browser`。
+- **组件、透明层与 HTML 原型门禁补强**：细化 `反简陋 #3/#4/#5` 适用边界；增补整组 `Opacity=100%`（禁白底混色 HEX 替代 Alpha）、底色区分文本、可选阴影、移动端零 `:hover`、独立图标 `≥44×44` 热区、容器边界测量、禁止全子层绝对定位、同视觉组行高迁移、双层遮罩／空图标占位禁忌、**「母版已建立 vs 界面已关联 vs 组件交互通过」**分验、低保真预排与新参考稿同步路由、UX 五类反馈载体与三态值分型、并发人工编辑与外框变更重定位保护，以及 `html_lint.py` `--ban-term`/`--ignore-term`/`--check-single-weight-bold` 与 `1440×900`／`1024×1366`／`390×844` + 飞书矮视口对齐；保持 100% 公共仓库零硬编码项目词与 0 环星型拓扑。
+- **MasterGo 后台网页单标签默认通道（桌面端仅断连兜底）与导图一致性清理闭环**：在 `SKILL.md`、`README.md`、`agents/openai.yaml`、`references/mastergo-tools.md`、`references/workflow.md` 与 `evals/scenarios.md` 将 MasterGo 全链路读写、扫描、克隆、绘制、局部改稿、排齐与 2× 导图默认通道统一锁定为 `ego-browser` 后台独立 `taskSpace` 单标签模式（仅打开一次文件 URL、有提示点一次「在浏览器打开」、同标签内经页面树或 `mg.document.currentPage` 切页防桌面客户端探针反复弹窗、严禁未经用户明确同意主动启动／唤醒／拉前台桌面端，用完调 `task.finish({ keep: [] })` 并清理临时比对目录）；补充复用本地 2× 导图回贴前须与线上画布实时导图逐张核对 SHA-256 及 100% 目检；MasterGo 桌面端与桌面耦合型 MCP 严格降为「网页确实连不通或确缺对应能力且经用户明确同意」时的兜底通道，同步多宿主（Codex / Antigravity / Claude）说明与 `/swarm` 分工，并补齐 `.gitignore` 缓存及临时备份忽略项。
+
 ### 2026-12-09 多渠道展示图验收
 
 - 按渠道核对最终交付包中的图片规格与界面呈现。

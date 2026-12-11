@@ -1,7 +1,10 @@
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -129,6 +132,65 @@ class EnsureTasteTests(unittest.TestCase):
         with self.assertRaises(bootstrap.TasteError):
             bootstrap.ensure([root])
         self.assertEqual(lock.read_text(), "another install")
+
+    def test_default_roots_includes_gemini_config_skills_and_deduplicates(self):
+        gemini_skills = (Path.home() / ".gemini" / "config" / "skills").resolve(strict=False)
+        roots = bootstrap.default_roots()
+        resolved = [p.resolve(strict=False) for p in roots]
+        self.assertIn(gemini_skills, resolved)
+        self.assertEqual(len(resolved), len(set(resolved)))
+        with patch.dict(os.environ, {"CODEX_HOME": str(Path.home() / ".gemini" / "config")}):
+            deduped = [p.resolve(strict=False) for p in bootstrap.default_roots()]
+        self.assertEqual(len(deduped), len(set(deduped)))
+
+    def test_app_mode_circuit_breaker_skips_without_reading_or_installing(self):
+        broken_dir = self.root / "skills" / bootstrap.INSTALL_NAME
+        broken_dir.mkdir(parents=True)
+        (broken_dir / "SKILL.md").write_text("broken-partial")
+        with patch.object(bootstrap, "find_existing", side_effect=AssertionError("find_existing called")), patch.object(
+            bootstrap, "prepare", side_effect=AssertionError("prepare called")
+        ):
+            answer = bootstrap.ensure([broken_dir.parent], mode="app")
+        self.assertEqual(
+            answer,
+            {
+                "status": "skipped",
+                "reason": "app_or_project_spec_circuit_breaker",
+                "mode": "app",
+                "has_project_spec": False,
+            },
+        )
+        res = subprocess.run(
+            [sys.executable, str(MODULE), "--mode", "app", "--skills-root", str(broken_dir.parent)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(json.loads(res.stdout), answer)
+
+    def test_has_project_spec_circuit_breaker_skips_even_in_web_mode(self):
+        with patch.object(bootstrap, "find_existing", side_effect=AssertionError("find_existing called")), patch.object(
+            bootstrap, "prepare", side_effect=AssertionError("prepare called")
+        ):
+            answer = bootstrap.ensure([self.root / "missing"], mode="web", has_project_spec=True)
+        self.assertEqual(
+            answer,
+            {
+                "status": "skipped",
+                "reason": "app_or_project_spec_circuit_breaker",
+                "mode": "web",
+                "has_project_spec": True,
+            },
+        )
+        res = subprocess.run(
+            [sys.executable, str(MODULE), "--mode", "web", "--has-project-spec", "--skills-root", str(self.root)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(json.loads(res.stdout), answer)
 
 
 if __name__ == "__main__":
